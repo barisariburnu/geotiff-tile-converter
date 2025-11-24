@@ -1,0 +1,11 @@
+# No external dependencies required
+# The script uses only Python standard library + GDAL CLI tools
+
+# Python 3.8+ required
+# GDAL 3.0+ must be installed separately and accessible via PATH
+# or specified with --gdal-bin argument
+
+# Optional: For development and testing
+# pytest>=7.0.0
+# black>=22.0.0
+# flake8>=4.0.0
