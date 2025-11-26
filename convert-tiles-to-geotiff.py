@@ -91,6 +91,65 @@ def parse_tile_coordinates(file_path: Path) -> Optional[Tuple[int, int, int]]:
     return None
 
 
+def initialize_gdal_environment(gdal_bin: Path, qgis_path: Optional[Path] = None):
+    """Initialize GDAL environment variables (PROJ_LIB, GDAL_DATA)"""
+    import os
+    
+    # PROJ_LIB setup
+    proj_candidates = [
+        gdal_bin / 'projlib',
+        gdal_bin / 'share' / 'proj',
+    ]
+    
+    if qgis_path:
+        proj_candidates.insert(0, qgis_path / 'share' / 'proj')
+    
+    for candidate in proj_candidates:
+        if candidate.exists():
+            os.environ['PROJ_LIB'] = str(candidate)
+            os.environ['PROJ_DATA'] = str(candidate)
+            print(f"[env] PROJ_LIB = {candidate}")
+            break
+    
+    # GDAL_DATA setup
+    gdal_data_candidates = [
+        gdal_bin / 'gdal-data',
+        gdal_bin / 'share' / 'gdal',
+    ]
+    
+    if qgis_path:
+        # QGIS-specific paths
+        gdal_data_candidates.insert(0, qgis_path / 'apps' / 'gdal' / 'share' / 'gdal')
+        gdal_data_candidates.insert(0, qgis_path / 'apps' / 'qgis' / 'share' / 'gdal')
+        gdal_data_candidates.insert(0, qgis_path / 'share' / 'gdal')
+    
+    for candidate in gdal_data_candidates:
+        if candidate.exists():
+            os.environ['GDAL_DATA'] = str(candidate)
+            print(f"[env] GDAL_DATA = {candidate}")
+            break
+    
+    if 'PROJ_LIB' not in os.environ:
+        print("[WARN] PROJ_LIB not set - GDAL may fail!")
+    if 'GDAL_DATA' not in os.environ:
+        print("[WARN] GDAL_DATA not set - GDAL may fail!")
+
+
+def get_gdal_executable(gdal_bin: Path, tool_name: str) -> Path:
+    """Find GDAL executable (cross-platform: Windows .exe or Unix binary)"""
+    # Try Windows executable first
+    exe_path = gdal_bin / f'{tool_name}.exe'
+    if exe_path.exists():
+        return exe_path
+    
+    # Try Unix binary
+    bin_path = gdal_bin / tool_name
+    if bin_path.exists():
+        return bin_path
+    
+    raise FileNotFoundError(f"GDAL tool '{tool_name}' not found in {gdal_bin}")
+
+
 def convert_tile_sync(tile: TileInfo, gdal_bin: Path, skip_verify: bool) -> dict:
     """Synchronous tile conversion (called in process pool)"""
     try:
@@ -101,7 +160,7 @@ def convert_tile_sync(tile: TileInfo, gdal_bin: Path, skip_verify: bool) -> dict
         ulx, uly, lrx, lry = get_web_mercator_bounds(tile.z, tile.x, tile.y)
         
         # Build gdal_translate command
-        gdal_translate = gdal_bin / 'gdal_translate.exe'
+        gdal_translate = get_gdal_executable(gdal_bin, 'gdal_translate')
         
         cmd = [
             str(gdal_translate),
@@ -282,7 +341,7 @@ def build_mosaic(zoom: int, output_root: Path, gdal_bin: Path) -> bool:
     
     # Build VRT
     vrt_file = zoom_dir / f'{zoom}.vrt'
-    gdalbuildvrt = gdal_bin / 'gdalbuildvrt.exe'
+    gdalbuildvrt = get_gdal_executable(gdal_bin, 'gdalbuildvrt')
     
     vrt_cmd = [
         str(gdalbuildvrt),
@@ -300,7 +359,7 @@ def build_mosaic(zoom: int, output_root: Path, gdal_bin: Path) -> bool:
     
     # Convert VRT to TIF
     mosaic_file = zoom_dir / f'{zoom}.tif'
-    gdal_translate = gdal_bin / 'gdal_translate.exe'
+    gdal_translate = get_gdal_executable(gdal_bin, 'gdal_translate')
     
     tif_cmd = [
         str(gdal_translate),
@@ -344,7 +403,8 @@ async def main():
     parser.add_argument('--resume', action='store_true', help='Skip existing files')
     parser.add_argument('--skip-verify', action='store_true', help='Skip verification')
     parser.add_argument('-w', '--workers', type=int, default=8, help='Number of parallel workers')
-    parser.add_argument('--gdal-bin', default=r'C:\Program Files\GDAL', help='GDAL bin directory')
+    parser.add_argument('--gdal-bin', help='GDAL bin directory (default: auto-detect from PATH)')
+    parser.add_argument('--qgis-path', help='QGIS installation path (for PROJ/GDAL data)')
     parser.add_argument('--report', help='Report output file (JSON)')
     parser.add_argument('--build-mosaic', action='store_true', help='Build single TIF mosaic per zoom level')
     
@@ -359,10 +419,44 @@ async def main():
     output_root = Path(args.output) if args.output else root
     output_root.mkdir(parents=True, exist_ok=True)
     
-    gdal_bin = Path(args.gdal_bin)
-    if not (gdal_bin / 'gdal_translate.exe').exists():
-        print(f"ERROR: GDAL not found at: {gdal_bin}")
+    # Detect GDAL binary path
+    if args.gdal_bin:
+        gdal_bin = Path(args.gdal_bin)
+    else:
+        # Auto-detect GDAL from common locations
+        common_paths = [
+            Path(r'C:\Program Files\GDAL'),
+            Path(r'C:\OSGeo4W64\bin'),
+            Path(r'C:\OSGeo4W\bin'),
+            Path('/usr/bin'),
+            Path('/usr/local/bin'),
+            Path('/opt/homebrew/bin'),  # macOS ARM
+        ]
+        gdal_bin = None
+        for path in common_paths:
+            try:
+                get_gdal_executable(path, 'gdal_translate')
+                gdal_bin = path
+                break
+            except (FileNotFoundError, OSError):
+                continue
+        
+        if not gdal_bin:
+            print("ERROR: GDAL not found. Please specify --gdal-bin path")
+            sys.exit(1)
+    
+    # Validate GDAL installation
+    try:
+        get_gdal_executable(gdal_bin, 'gdal_translate')
+    except FileNotFoundError as e:
+        print(f"ERROR: {e}")
         sys.exit(1)
+    
+    qgis_path = Path(args.qgis_path) if args.qgis_path else None
+    
+    # Initialize GDAL environment BEFORE any GDAL calls
+    print("Initializing GDAL environment...")
+    initialize_gdal_environment(gdal_bin, qgis_path)
     
     # Determine zoom levels
     if args.zooms:

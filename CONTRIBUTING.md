@@ -16,8 +16,8 @@ Thank you for your interest in contributing! This document provides guidelines f
 
 ```bash
 # Fork the repository on GitHub, then:
-git clone https://github.com/barisariburnu/tile-to-geotiff-converter.git
-cd tile-to-geotiff-converter
+git clone https://github.com/barisariburnu/geotiff-tile-converter.git
+cd geotiff-tile-converter
 ```
 
 ### Development Setup
@@ -214,9 +214,8 @@ Contributors will be:
 
 ## 📞 Questions?
 
-- **GitHub Discussions**: For general questions
-- **GitHub Issues**: For bugs and features
-- **Email**: maintainer@example.com
+- **GitHub Discussions**: For general questions and discussions
+- **GitHub Issues**: For bugs, features, and technical issues
 
 ## 📜 Code of Conduct
 

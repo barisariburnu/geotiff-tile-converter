@@ -5,10 +5,31 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.0] - 2025-11-26
+
+### Added
+- Cross-platform support for Windows, Linux, and macOS
+- Automatic GDAL binary detection from common installation paths
+- `get_gdal_executable()` function for platform-agnostic GDAL tool discovery
+- Auto-detection of GDAL from standard locations (/usr/bin, /usr/local/bin, C:\Program Files\GDAL, etc.)
+- Support for macOS ARM (Apple Silicon) GDAL installations
+- Development dependencies file (requirements-dev.txt)
+
+### Changed
+- Repository renamed from `tile-to-geotiff-converter` to `geotiff-tile-converter`
+- Removed hardcoded Windows-specific `.exe` extensions from GDAL tool paths
+- `--gdal-bin` argument now optional with intelligent auto-detection
+- Improved error messages for GDAL installation issues
+- LICENSE copyright updated to Baris Ariburnu
+
+### Fixed
+- GDAL binary detection now works on Unix-like systems (Linux, macOS)
+- Path handling made platform-independent
+
 ## [1.0.0] - 2025-11-24
 
 ### Added
-- Initial release of Tile to GeoTIFF Converter
+- Initial release of GeoTIFF Tile Converter
 - Asynchronous parallel processing using Python asyncio and ProcessPoolExecutor
 - Web Mercator (EPSG:3857) automatic georeferencing from z/x/y coordinates
 - Mosaic generation creating single consolidated GeoTIFF per zoom level
@@ -41,7 +62,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Planned
-- Linux/macOS support (non-.exe GDAL)
 - Cloud Optimized GeoTIFF (COG) output option
 - Multiple projection support (EPSG:4326, 2154, etc.)
 - GUI interface using tkinter or PyQt
@@ -53,6 +73,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Progress bar using tqdm
 - Logging to file option
 - Email notifications for long-running jobs
+- Python package distribution on PyPI
 
 ---
 

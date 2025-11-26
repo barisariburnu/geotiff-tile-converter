@@ -11,18 +11,18 @@ readme_file = Path(__file__).parent / "README.md"
 long_description = readme_file.read_text(encoding="utf-8") if readme_file.exists() else ""
 
 setup(
-    name="tile-to-geotiff-converter",
-    version="1.0.0",
-    author="Baris Ariburnu",
+    name="geotiff-tile-converter",
+    version="1.1.0",
+    author="barisariburnu",
     author_email="barisariburnu@gmail.com",
     description="Async converter for Web Mercator tiles to georeferenced GeoTIFF",
     long_description=long_description,
     long_description_content_type="text/markdown",
-    url="https://github.com/barisariburnu/tile-to-geotiff-converter",
+    url="https://github.com/barisariburnu/geotiff-tile-converter",
     project_urls={
-        "Bug Tracker": "https://github.com/barisariburnu/tile-to-geotiff-converter/issues",
-        "Documentation": "https://github.com/barisariburnu/tile-to-geotiff-converter#readme",
-        "Source Code": "https://github.com/barisariburnu/tile-to-geotiff-converter",
+        "Bug Tracker": "https://github.com/barisariburnu/geotiff-tile-converter/issues",
+        "Documentation": "https://github.com/barisariburnu/geotiff-tile-converter#readme",
+        "Source Code": "https://github.com/barisariburnu/geotiff-tile-converter",
     },
     classifiers=[
         "Development Status :: 5 - Production/Stable",

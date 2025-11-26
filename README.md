@@ -1,8 +1,9 @@
-# Tile to GeoTIFF Converter
+# GeoTIFF Tile Converter
 
 [![Python Version](https://img.shields.io/badge/python-3.8%2B-blue.svg)](https://www.python.org/downloads/)
 [![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 [![GDAL](https://img.shields.io/badge/GDAL-3.0%2B-orange.svg)](https://gdal.org/)
+[![CI](https://github.com/barisariburnu/geotiff-tile-converter/workflows/Python%20Lint%20and%20Test/badge.svg)](https://github.com/barisariburnu/geotiff-tile-converter/actions)
 
 High-performance asynchronous converter for Web Mercator tile images (JPG) to georeferenced GeoTIFF format with EPSG:3857 projection.
 
@@ -30,8 +31,8 @@ High-performance asynchronous converter for Web Mercator tile images (JPG) to ge
 
 ```bash
 # Clone the repository
-git clone https://github.com/barisariburnu/tile-to-geotiff-converter.git
-cd tile-to-geotiff-converter
+git clone https://github.com/barisariburnu/geotiff-tile-converter.git
+cd geotiff-tile-converter
 
 # Install dependencies (minimal - only uses stdlib + GDAL CLI)
 pip install -r requirements.txt
@@ -181,6 +182,28 @@ python convert-tiles-to-geotiff.py \
 
 ## 🔧 Advanced Configuration
 
+### Cross-Platform Usage
+
+The tool automatically detects GDAL installation on all platforms:
+
+**Windows (auto-detected)**:
+```bash
+# Auto-detects from C:\Program Files\GDAL, C:\OSGeo4W64\bin, etc.
+python convert-tiles-to-geotiff.py --root /data/tiles --zooms 17
+```
+
+**Linux (auto-detected)**:
+```bash
+# Auto-detects from /usr/bin, /usr/local/bin
+python3 convert-tiles-to-geotiff.py --root /data/tiles --zooms 17
+```
+
+**macOS (auto-detected)**:
+```bash
+# Auto-detects from /usr/local/bin, /opt/homebrew/bin (Apple Silicon)
+python3 convert-tiles-to-geotiff.py --root /data/tiles --zooms 17
+```
+
 ### Custom GDAL Path
 
 ```bash
@@ -236,8 +259,8 @@ Contributions are welcome! Please see [CONTRIBUTING.md](CONTRIBUTING.md) for gui
 
 ```bash
 # Clone repository
-git clone https://github.com/barisariburnu/tile-to-geotiff-converter.git
-cd tile-to-geotiff-converter
+git clone https://github.com/barisariburnu/geotiff-tile-converter.git
+cd geotiff-tile-converter
 
 # Create virtual environment
 python -m venv venv
@@ -262,23 +285,26 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 ## 📮 Support
 
-- **Issues**: [GitHub Issues](https://github.com/barisariburnu/tile-to-geotiff-converter/issues)
-- **Discussions**: [GitHub Discussions](https://github.com/barisariburnu/tile-to-geotiff-converter/discussions)
+- **Issues**: [GitHub Issues](https://github.com/barisariburnu/geotiff-tile-converter/issues)
+- **Discussions**: [GitHub Discussions](https://github.com/barisariburnu/geotiff-tile-converter/discussions)
 
 ## 🗺️ Roadmap
 
-- [ ] Linux/macOS GDAL support (non-.exe)
+- [x] ~~Linux/macOS GDAL support (non-.exe)~~ ✅ Completed in v1.1.0
+- [x] ~~Auto-detection of GDAL installation~~ ✅ Completed in v1.1.0
 - [ ] COG (Cloud Optimized GeoTIFF) output option
 - [ ] Multiple projection support (4326, 2154, etc.)
 - [ ] GUI interface
 - [ ] Docker containerization
 - [ ] Batch processing configuration files
+- [ ] Progress bar using tqdm
+- [ ] Tile validation before conversion
 
 ## 📊 Project Status
 
 **Status**: Active Development
 
-**Version**: 1.0.0
+**Version**: 1.1.0
 
 **Last Updated**: November 2025
 
